@@ -1,0 +1,4 @@
+job-search/
+*.docx
+*.xlsx
+.DS_Store
