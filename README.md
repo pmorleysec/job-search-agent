@@ -14,6 +14,8 @@ It never invents experience, and it never applies or sends anything for you.
 | "Find jobs" | Searches job boards and company career pages, drops anything that breaks your rules, checks postings are still open, and shortlists the best matches |
 | Pastes a posting | Scores the fit against your real history, flags dealbreakers, researches the company and writes a role brief |
 | "Tailor my resume for this" | Rewrites your resume and drafts a cover letter for that posting, runs an independent review for made-up claims, and produces .docx files |
+| "Prep me for my Acme interview" | Builds a worksheet: a 60-second intro, your real stories for the role's top problems, likely questions with talking points, honest answers for your gaps, the pay answer, and your questions for them |
+| "Show my dashboard" | Opens a private page: a This week view of what needs doing, with buttons that copy the request to paste into Claude, and an All applications table you can sort and filter |
 | "I applied to Acme" | Updates the tracker; "where do things stand?" gives a status summary |
 | "Search for me twice a week" | Sets up a scheduled search that writes briefs for the top 5 (or 10) matches and pings you when something scores Strong |
 
@@ -21,7 +23,7 @@ See [`examples/sample-brief.md`](examples/sample-brief.md) for what a role brief
 
 ## Install
 
-**Claude app (claude.ai or desktop):** zip the `job-search-agent` folder and upload it under Settings → Capabilities → Skills. Connect Google Drive if you want your files and tracker there.
+**Claude app (claude.ai or desktop):** make sure code execution is on (Settings → Capabilities), then go to Customize → Skills, click **+**, choose **Create skill → Upload a skill**, and upload the ZIP. The ZIP must contain the `job-search-agent` folder itself, not just the files inside it. Connect Google Drive if you want your files and tracker there.
 
 **Claude Code:** copy the folder to `~/.claude/skills/job-search-agent/` (or your project's `.claude/skills/`).
 
@@ -56,7 +58,9 @@ Your history is sent to the AI model when the skill runs, like anything else you
 - `relocation.md`: cost of living, housing, taxes, commute and assistance for roles that need a move
 - `role-brief.md`: the brief template
 - `tailor.md`: resume and cover letter, keyword check, authenticity pass, independent grounding review
+- `interview-prep.md`: interview worksheets and the follow-up after
 - `tracker.md`: one schema, several backends
+- `dashboard.md` + `templates/dashboard.html`: a private dashboard page rebuilt from the tracker after every search and update
 - `scheduling.md`: optional scheduled searches (Mon & Thu by default), with run limits and notifications
 
 A few design choices worth calling out:

@@ -74,10 +74,20 @@ resume_rules:
 resume_style:
   font: Calibri
 
+interview_prep:
+  always_ask:            # questions added to every prep worksheet; edit freely
+    - "How do I compare to other candidates you are considering?"
+    - "What would a typical day in this role look like for me?"
+    - "What are some of the challenges this role might face?"
+    - "What's one thing the best people in this role do that separates them from people who are just good at it?"
+
 tracker:
   backend: google_sheet  # google_sheet | markdown | csv | xlsx | custom
   location: ""           # sheet URL or file path
   mapping: {}            # for custom trackers: schema column → their column
+
+dashboard:
+  url: ""               # the private dashboard page, once made (see references/dashboard.md)
 
 search:
   strictness: strong_and_good

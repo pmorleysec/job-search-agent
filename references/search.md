@@ -63,7 +63,7 @@ Keep personal details out of queries. Titles, skills and places only.
    - **Group repeats.** Several near-identical openings at one company (three "Executive Assistant" roles at GitLab) go on one line with a count, not three.
    - **Flag what's unconfirmed.** Mark postings whose work mode isn't stated (put them in their own group, e.g. "Denver, work mode not stated") and postings that couldn't be confirmed open, so the user can tell confirmed from unconfirmed at a glance.
    - **Pay reality check, first search only.** Compare the user's pay target with the posted ranges of the matches. If most post well above it, say so plainly ("most remote EA roles here post $75K–$115K; your $35/hr target is about $72.8K, so it may be low"). If most post below it, say that too. Then ask which ones to evaluate in full. In an unattended run, don't ask: write full briefs for the top `schedule.brief_limit` postings (5 by default, or 10) as `references/scheduling.md` describes.
-8. **Record.** Add every shortlisted posting to the tracker with status `Found` (see `references/tracker.md`). Write `runs/YYYY-MM-DD.md`.
+8. **Record.** Add every shortlisted posting to the tracker with status `Found` (see `references/tracker.md`). Write `runs/YYYY-MM-DD.md`. Update the dashboard (`references/dashboard.md`).
 
 ## Location rules
 

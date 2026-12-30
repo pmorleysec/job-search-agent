@@ -34,6 +34,8 @@ Pick the mode from what the user asked. If it's unclear, ask in one line.
 | "Find jobs", "run a search", "anything new?", a scheduled run | Search | `references/search.md` |
 | Pastes a posting or URL, "is this a fit?", "evaluate this" | Evaluate | `references/evaluate.md`, then `references/role-brief.md` |
 | "Tailor my resume", "write a cover letter", "apply to this" | Tailor | `references/tailor.md` (runs Evaluate first if no brief exists) |
+| "Prep me for my interview", "I have an interview with X", the dashboard's Create prep worksheet button | Interview prep | `references/interview-prep.md` |
+| "Show my dashboard", "update the dashboard" | Dashboard | `references/dashboard.md` |
 | "Update the tracker", "I applied to X", "I got rejected by Y", "where do things stand?" | Track | `references/tracker.md` |
 | "Run this on a schedule", "every Monday" | Schedule | `references/scheduling.md` |
 

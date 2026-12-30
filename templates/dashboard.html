@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job search dashboard</title>
+<meta name="claude:search" content="A personal job-search dashboard. A This week view lists dated next steps with buttons, new matches from the last search, a status funnel and the search schedule; an All applications view is a sortable, filterable table of every tracked posting. Warm off-white cards with a deep green accent, like a simple applicant tracking board.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F5F0,#151714);--card:light-dark(#FFFFFF,#1E211D);--line:light-dark(#E6E2D8,#33372F);--ink:light-dark(#1A1A17,#ECEAE3);--muted:light-dark(#55524A,#B3AFA4);--accent:light-dark(#1F5E4A,#7FC9A9);--accent-ink:light-dark(#FFFFFF,#0E1A15);--warn:light-dark(#A33B0B,#F2A07A);--soft:light-dark(#EFEBE1,#2A2D26);--head:light-dark(#F1EEE6,#242822)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+a{color:var(--accent)}a:hover{opacity:.85}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:22px}
+.eyebrow{margin:0;font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+h1{margin:4px 0 0;font-size:32px;letter-spacing:-.015em}
+h2{margin:0;font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab,.btn{min-height:44px}.tab:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.action{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.action .when{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.action .when.soon{color:var(--warn)}
+.action .title{margin:2px 0;font-size:18px;font-weight:600}
+.action .detail{margin:0;font-size:14px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat p{margin:0}.stat .n{font-size:28px;font-weight:700}
+.muted{color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--accent)}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip{filter:brightness(.85) saturate(1.1)}}:root[data-theme=dark] .chip{filter:brightness(.85) saturate(1.1)}
+.chip.strong{background:#D9ECE3;color:#123B2E}
+.chip.applied{background:#E3F1E6;color:#1C5B2C}.chip.interviewing{background:#F1E6FA;color:#55207A}
+.chip.drafted{background:#FFF1D6;color:#7A4B00}.chip.rejected{background:#FBE4E2;color:#8A1F14}
+.chip.closed,.chip.skipped,.chip.withdrawn{background:#EEEDEA;color:#55524A}
+.tablebox{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}
+thead th{background:var(--head);font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;cursor:pointer;user-select:none}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+tbody th{font-weight:400}
+.sub{display:block;color:var(--muted)}
+.dim td,.dim th{color:#7B776D}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+input[type=search],textarea{font:inherit;font-size:16px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);width:230px;background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;max-width:90vw;display:none}
+.empty{color:var(--muted);font-size:14px;margin:0}
+footer{font-size:13px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between">
+    <div>
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="headline">Job search</h1>
+      <p class="muted" id="runline" style="margin:6px 0 0"></p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="tab-week" aria-selected="true" aria-controls="view-week">This week</button>
+      <button class="tab" role="tab" id="tab-all" aria-selected="false" aria-controls="view-all">All applications</button>
+    </div>
+  </header>
+
+  <section id="view-week" role="tabpanel" aria-labelledby="tab-week">
+    <div class="row">
+      <div class="main">
+        <h2>Do next</h2>
+        <div id="actions" style="display:flex;flex-direction:column;gap:12px"></div>
+        <h2 style="margin-top:10px">New from the last search</h2>
+        <div class="grid" id="newmatches"></div>
+      </div>
+      <aside class="side">
+        <div class="card"><h2 style="color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;margin-bottom:12px">Where things stand</h2><div id="funnel" style="display:flex;flex-direction:column;gap:10px"></div><p class="muted" id="outcomes" style="margin:12px 0 0;font-size:13px"></p></div>
+        <div class="card"><h2 style="color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;margin-bottom:8px">Search schedule</h2><p style="margin:0" class="muted" id="schedule"></p><p style="margin:6px 0 0" id="lastrun"></p><p style="margin:6px 0 10px" id="nextrun"></p><button class="btn" data-prompt="Run a job search now.">Run now</button></div>
+        <div class="card" id="patternbox" style="background:var(--soft);border-color:var(--soft)"><h2 style="color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;margin-bottom:6px">Pattern worth noticing</h2><p style="margin:0" id="pattern"></p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-all" role="tabpanel" aria-labelledby="tab-all" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <div class="tabs" role="group" aria-label="Filter by status" id="filters"></div>
+      <label class="muted" style="display:flex;gap:8px;align-items:center;font-size:13px">Search <input type="search" id="q" placeholder="Company or role"></label>
+    </div>
+    <div class="tablebox"><table>
+      <thead><tr>
+        <th scope="col" data-sort="company" style="width:26%">Company · role</th>
+        <th scope="col" data-sort="location" style="width:14%">Location</th>
+        <th scope="col" data-sort="pay" style="width:12%">Pay</th>
+        <th scope="col" data-sort="fitPct" style="width:10%">Fit</th>
+        <th scope="col" data-sort="status" style="width:12%">Status</th>
+        <th scope="col" data-sort="nextDate" style="width:17%">Next step</th>
+        <th scope="col" style="width:9%">Files</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <details class="card" id="own">
+    <summary style="cursor:pointer;font-weight:600">Use your own data</summary>
+    <p class="muted" style="font-size:14px">The job-search-agent skill fills this page from your tracker after every search. To try it by hand, paste dashboard JSON in the same shape as the sample (see references/dashboard.md) and press Load.</p>
+    <label for="paste" class="muted" style="font-size:13px">Dashboard JSON</label>
+    <textarea id="paste" spellcheck="false"></textarea>
+    <p style="margin:10px 0 0"><button class="btn primary" id="load">Load</button> <span id="loaderr" class="muted" style="font-size:13px"></span></p>
+  </details>
+  <footer id="footer"></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- The skill replaces everything inside this script tag with the user's data. See references/dashboard.md. -->
+<script id="dashboard-data" type="application/json">
+{
+  "generated": "2026-12-30",
+  "name": "Dana Whitfield",
+  "sample": true,
+  "schedule": "Mondays and Thursdays at 6:40 AM",
+  "lastRun": {"date": "2026-12-28", "label": "Mon Dec 28, 6:40 AM", "newCount": 2, "closed": ["Juniper Health Partners"]},
+  "nextRun": "Thu Dec 31",
+  "pattern": "Your one interview so far is in higher ed, and the freight role passed without a screen. Roles in industries you've worked in are getting further.",
+  "rows": [
+    {"company": "Northgate Health", "role": "Program Manager, Clinical Ops", "location": "Remote (US)", "pay": "$92K–$110K", "fit": "Strong", "fitPct": 84, "status": "Applied", "dateFound": "2026-12-10", "dateApplied": "2026-12-18", "nextStep": "Follow up", "nextDate": "2027-01-05", "brief": "#", "resume": "#", "posting": "#"},
+    {"company": "Cedar Ridge University", "role": "Program Coordinator, Research", "location": "Hybrid, Columbus", "pay": "$64K–$72K", "fit": "Good", "fitPct": 61, "status": "Interviewing", "dateFound": "2026-12-03", "dateApplied": "2026-12-08", "nextStep": "Phone screen, 10 AM", "nextDate": "2027-01-06", "brief": "#", "resume": "#", "posting": "#"},
+    {"company": "Brightwater Labs", "role": "Operations Manager", "location": "Remote (US)", "pay": "$85K–$100K", "fit": "Good", "fitPct": 68, "status": "Drafted", "dateFound": "2026-12-21", "nextStep": "Submit application", "nextDate": "2026-12-31", "brief": "#", "resume": "#", "posting": "#"},
+    {"company": "Harbor & Pine Logistics", "role": "Operations Program Manager", "location": "Hybrid, Denver", "move": "Denver, CO", "pay": "$98K–$118K", "fit": "Good", "fitPct": 72, "status": "Evaluated", "dateFound": "2026-12-21", "nextStep": "Decide: apply or skip", "brief": "#", "posting": "#"},
+    {"company": "Meridian Software", "role": "Business Operations Manager", "location": "Remote (US)", "pay": "$105K–$125K", "fit": "Strong", "fitPct": 81, "status": "Evaluated", "dateFound": "2026-12-28", "nextStep": "Read the brief", "brief": "#", "posting": "#"},
+    {"company": "Sable Analytics", "role": "Program Manager", "location": "Remote (US)", "pay": "$95K–$115K", "fit": "Good", "fitPct": 75, "status": "Found", "dateFound": "2026-12-28", "nextStep": "Evaluate", "posting": "#"},
+    {"company": "Juniper Health Partners", "role": "Operations Program Manager", "location": "Remote (US)", "pay": "Not posted", "fit": "Good", "fitPct": 70, "status": "Closed", "dateFound": "2026-12-14", "nextStep": "Posting came down 12/22", "brief": "#", "posting": "#"},
+    {"company": "Atlas Freight", "role": "Ops Program Lead", "location": "On-site, Columbus", "pay": "$90K–$102K", "fit": "Good", "fitPct": 66, "status": "Rejected", "dateFound": "2026-12-01", "dateApplied": "2026-12-04", "nextStep": "", "brief": "#", "posting": "#"}
+  ]
+}
+</script>
+<script>
+{
+function localToday(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+var toast = document.getElementById('toast'), tt;
+function copyPrompt(p){
+  function done(ok){ toast.textContent = ok ? 'Copied: "' + p + '". Paste it into a Claude chat.' : 'Ask Claude: "' + p + '"'; toast.style.display = 'block'; clearTimeout(tt); tt = setTimeout(function(){ toast.style.display = 'none'; }, 4500); }
+  try { navigator.clipboard.writeText(p).then(function(){ done(true); }, function(){ done(false); }); } catch (e) { done(false); }
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-prompt]'); if (b) copyPrompt(b.getAttribute('data-prompt')); });
+var tw = document.getElementById('tab-week'), ta = document.getElementById('tab-all');
+function show(all){ document.getElementById('view-week').hidden = all; document.getElementById('view-all').hidden = !all; tw.setAttribute('aria-selected', String(!all)); ta.setAttribute('aria-selected', String(all)); }
+tw.addEventListener('click', function(){ show(false); }); ta.addEventListener('click', function(){ show(true); });
+var state = {g: 0, q: '', sort: 'nextDate', dir: 1}, drawTable = function(){};
+document.getElementById('q').addEventListener('input', function(e){ state.q = e.target.value.toLowerCase(); drawTable(); });
+[].forEach.call(document.querySelectorAll('th[data-sort]'), function(th){
+  th.addEventListener('click', function(){ var k = th.getAttribute('data-sort'); state.dir = state.sort === k ? -state.dir : 1; state.sort = k; drawTable(); });
+});
+function render(D){
+  ['actions','newmatches','funnel','stats','filters','rows'].forEach(function(id){ document.getElementById(id).textContent = ''; });
+  document.getElementById('patternbox').hidden = false;
+  state.g = 0;
+  var rows = (D.rows || []).map(function(r, i){ r._i = i; return r; });
+  var today = new Date((D.generated || localToday()) + 'T12:00:00');
+  var ACTIVE = ['Found','Evaluated','Drafted','Applied','Interviewing','Offer'];
+  var OUT = ['Rejected','Closed','Skipped','Withdrawn','No response'];
+
+  // Everything from the tracker is untrusted text (company names come from postings): only textContent, never innerHTML.
+  function el(tag, attrs, kids){
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'class') e.className = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function safeHref(u){ return (typeof u === 'string' && /^(https?:\/\/|#|\.{0,2}\/|[\w-]+\/)/i.test(u)) ? u : null; }
+  function days(d){ if (!d) return null; var t = new Date(d + 'T12:00:00'); return Math.round((t - today) / 86400000); }
+  function fmt(d){ if (!d) return ''; var t = new Date(d + 'T12:00:00'); return t.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'}); }
+  function chip(text, kind){ return el('span', {class: 'chip ' + (kind || ''), text: text}); }
+  function statusChip(s, label){ return chip(label || s, (s || '').toLowerCase().replace(/\s+/g,'-')); }
+
+
+  // Header
+  document.getElementById('eyebrow').textContent = 'Job search' + (D.name ? ' · ' + D.name : '');
+  document.getElementById('runline').textContent = (D.lastRun ? 'Last search ' + D.lastRun.label : 'No search run yet') + (D.nextRun ? ' · next run ' + D.nextRun : '');
+
+  // This week: anything with a next-step date in the next 7 days or overdue, soonest first
+  var acts = rows.filter(function(r){ var n = days(r.nextDate); return ACTIVE.indexOf(r.status) > -1 && n !== null && n <= 7; })
+                 .sort(function(a, b){ return a.nextDate < b.nextDate ? -1 : 1; });
+  document.getElementById('headline').textContent = acts.length ? (acts.length === 1 ? 'One thing needs you this week' : acts.length + ' things need you this week') : 'Nothing due this week';
+  var box = document.getElementById('actions');
+  if (!acts.length) box.appendChild(el('p', {class: 'empty', text: 'No next steps dated in the coming week.'}));
+  acts.forEach(function(r){
+    var n = days(r.nextDate), who = r.company;
+    var prompts = {
+      'Drafted': [['Mark applied', 'I applied to ' + who + ' for ' + r.role + '.', true]],
+      'Interviewing': [['Create prep worksheet', 'Prep me for my ' + who + ' interview.', true]],
+      'Applied': [['Draft a follow-up', 'Draft a short follow-up note for my ' + who + ' application.', true]],
+      'Evaluated': [['Tailor my resume', 'Tailor my resume for the ' + who + ' ' + r.role + ' role.', true]],
+      'Offer': [['Talk through the offer', 'Help me think through the ' + who + ' offer.', true]]
+    }[r.status] || [];
+    var btns = el('div', {class: 'btns'});
+    var bh = safeHref(r.brief); if (bh) btns.appendChild(el('a', {class: 'btn', href: bh, target: '_blank', rel: 'noopener', text: 'Open brief'}));
+    prompts.forEach(function(p){ btns.appendChild(el('button', {class: 'btn' + (p[2] ? ' primary' : ''), 'data-prompt': p[1], text: p[0]})); });
+    box.appendChild(el('article', {class: 'card action'}, [
+      el('div', {style: 'min-width:240px'}, [
+        el('p', {class: 'when' + (n <= 2 ? ' soon' : ''), text: (n < 0 ? 'Overdue · ' : '') + fmt(r.nextDate) + ' · ' + (r.nextStep || r.status)}),
+        el('p', {class: 'title', text: who}),
+        el('p', {class: 'detail', text: r.role + ' · ' + r.location})
+      ]), btns
+    ]));
+  });
+
+  // New from the last search
+  var nm = document.getElementById('newmatches');
+  var fresh = rows.filter(function(r){ return D.lastRun && r.dateFound === D.lastRun.date && ACTIVE.indexOf(r.status) > -1; });
+  if (!fresh.length) nm.appendChild(el('p', {class: 'empty', text: 'No new matches from the last search.'}));
+  fresh.forEach(function(r){
+    var link = safeHref(r.brief) ? el('a', {href: safeHref(r.brief), target: '_blank', rel: 'noopener', text: 'Read brief'})
+                                  : el('button', {class: 'btn', 'data-prompt': 'Evaluate the ' + r.company + ' ' + r.role + ' posting.', text: 'Evaluate it', style: 'align-self:flex-start'});
+    nm.appendChild(el('article', {class: 'card', style: 'display:flex;flex-direction:column;gap:6px'}, [
+      el('p', {style: 'margin:0;font-size:16px;font-weight:600', text: r.company}),
+      el('p', {class: 'muted', style: 'margin:0;font-size:14px', text: r.role + ' · ' + r.location + ' · ' + r.pay}),
+      el('p', {style: 'margin:0;font-size:13px;font-weight:600;color:var(--accent)', text: r.fit + ' fit, ' + r.fitPct + '%'}), link
+    ]));
+  });
+
+  // Funnel (each stage counts everything that reached it)
+  var order = ['Found','Evaluated','Drafted','Applied','Interviewing','Offer'];
+  function reached(stage){ var i = order.indexOf(stage); return rows.filter(function(r){ var j = order.indexOf(r.status); if (j < 0) j = r.dateApplied ? 3 : (r.status === 'Closed' || r.status === 'Skipped' ? 1 : 0); return j >= i; }).length; }
+  var total = rows.length || 1, f = document.getElementById('funnel');
+  [['Found','Found'],['Evaluated','Evaluated'],['Applied','Applied'],['Interviewing','Interviewing'],['Offer','Offers']].forEach(function(s){
+    var c = reached(s[0]); if (s[0] === 'Offer' && !c) return;
+    f.appendChild(el('div', {style: 'display:flex;flex-direction:column;gap:4px'}, [
+      el('div', {style: 'display:flex;justify-content:space-between'}, [el('span', {text: s[1]}), el('span', {style: 'font-weight:600', text: String(c)})]),
+      el('div', {class: 'bar', style: 'width:' + Math.max(4, Math.round(c / total * 100)) + '%'})
+    ]));
+  });
+  var oc = {}; rows.forEach(function(r){ if (OUT.indexOf(r.status) > -1) oc[r.status] = (oc[r.status] || 0) + 1; });
+  document.getElementById('outcomes').textContent = Object.keys(oc).map(function(k){ return oc[k] + ' ' + k.toLowerCase(); }).join(', ');
+
+  document.getElementById('schedule').textContent = D.schedule || 'Not scheduled: searches run when you ask.';
+  document.getElementById('lastrun').textContent = D.lastRun ? 'Last run ' + D.lastRun.label + ': ' + D.lastRun.newCount + ' new, ' + (D.lastRun.closed || []).length + ' closed' : '';
+  document.getElementById('nextrun').textContent = D.nextRun ? 'Next run ' + D.nextRun : '';
+  if (D.pattern) document.getElementById('pattern').textContent = D.pattern; else document.getElementById('patternbox').hidden = true;
+
+  // All applications: stats, filters, sortable table
+  var stats = document.getElementById('stats');
+  [['Active applications', rows.filter(function(r){ return ['Applied','Interviewing','Offer'].indexOf(r.status) > -1; }).length],
+   ['To review', rows.filter(function(r){ return ['Found','Evaluated','Drafted'].indexOf(r.status) > -1; }).length],
+   ['Due this week', acts.length],
+   ['Closed since last run', D.lastRun ? (D.lastRun.closed || []).length : 0]].forEach(function(s){
+    stats.appendChild(el('div', {class: 'card stat'}, [el('p', {class: 'muted', style: 'font-size:13px', text: s[0]}), el('p', {class: 'n', text: String(s[1])})]));
+  });
+  var groups = [['All', function(){ return true; }], ['To review', function(r){ return ['Found','Evaluated','Drafted'].indexOf(r.status) > -1; }],
+                ['In progress', function(r){ return ['Applied','Interviewing','Offer'].indexOf(r.status) > -1; }], ['Closed out', function(r){ return OUT.indexOf(r.status) > -1; }]];
+  var fbox = document.getElementById('filters');
+  groups.forEach(function(g, i){
+    var b = el('button', {class: 'tab', 'aria-pressed': i === 0 ? 'true' : 'false', text: g[0] + ' · ' + rows.filter(g[1]).length});
+    b.addEventListener('click', function(){ state.g = i; [].forEach.call(fbox.children, function(c, j){ c.setAttribute('aria-pressed', j === i ? 'true' : 'false'); c.setAttribute('aria-selected', j === i ? 'true' : 'false'); }); drawTable(); });
+    if (i === 0) b.setAttribute('aria-selected', 'true');
+    fbox.appendChild(b);
+  });
+  drawTable = function(){
+    var tb = document.getElementById('rows'); tb.textContent = '';
+    var list = rows.filter(groups[state.g][1]).filter(function(r){ return !state.q || (r.company + ' ' + r.role).toLowerCase().indexOf(state.q) > -1; });
+    list.sort(function(a, b){ var x = a[state.sort], y = b[state.sort]; if (x == null || x === '') return 1; if (y == null || y === '') return -1; return (x > y ? 1 : x < y ? -1 : 0) * state.dir; });
+    if (!list.length) tb.appendChild(el('tr', {}, [el('td', {colspan: '7', class: 'muted', text: 'Nothing matches.'})]));
+    list.forEach(function(r){
+      var out = OUT.indexOf(r.status) > -1, n = days(r.nextDate);
+      var files = el('div', {style: 'display:flex;flex-direction:column;gap:3px'});
+      [['Brief', r.brief], ['Resume', r.resume], ['Posting', r.posting]].forEach(function(l){ var h = safeHref(l[1]); if (h) files.appendChild(el('a', {href: h, target: '_blank', rel: 'noopener', text: l[0]})); });
+      if (r.status === 'Interviewing') files.appendChild(el('button', {class: 'btn', style: 'padding:4px 8px;font-size:12px;align-self:flex-start', 'data-prompt': 'Prep me for my ' + r.company + ' interview.', text: 'Prep'}));
+      tb.appendChild(el('tr', {class: out ? 'dim' : ''}, [
+        el('th', {scope: 'row'}, [el('span', {style: 'font-weight:600', text: r.company}), el('span', {class: 'sub', text: r.role})]),
+        el('td', {text: r.location + (r.move ? ' · move' : '')}),
+        el('td', {text: r.pay || ''}),
+        el('td', {}, [chip(r.fit + ' ' + r.fitPct + '%', r.fit === 'Strong' ? 'strong' : '')]),
+        el('td', {}, [statusChip(r.status, r.status + (r.status === 'Applied' && r.dateApplied ? ' ' + r.dateApplied.slice(5).replace('-', '/') : ''))]),
+        el('td', {style: (n !== null && n <= 2 && !out) ? 'color:var(--warn);font-weight:600' : '', text: (r.nextStep || '') + (r.nextDate ? (r.nextStep ? ', ' : '') + fmt(r.nextDate) : '')}),
+        el('td', {}, [files])
+      ]));
+    });
+  };
+  drawTable();
+
+  document.getElementById('footer').textContent = (D.sample ? 'Sample data. ' : '') + 'Built from your tracker on ' + fmt(D.generated) + '. Buttons copy a request to paste into Claude; the skill updates this page after each search and tracker change.';
+  document.getElementById('own').hidden = !D.sample;
+}
+render(JSON.parse(document.getElementById('dashboard-data').textContent));
+document.getElementById('load').addEventListener('click', function(){
+  var err = document.getElementById('loaderr');
+  try { var d = JSON.parse(document.getElementById('paste').value); if (!d || !Array.isArray(d.rows)) throw new Error('Needs a "rows" list.'); d.sample = false; render(d); document.getElementById('own').hidden = false; err.textContent = 'Loaded.'; }
+  catch (e) { err.textContent = 'Could not read that: ' + e.message; }
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -34,11 +34,13 @@ Only the user moves a row to `Applied`, `Interviewing`, `Offer`, `Rejected`, `Wi
 
 The skill sets `Closed` itself when a liveness re-check finds the posting gone (every search re-checks rows still at `Found` or `Evaluated`; see `references/search.md`). Add the date to Notes ("Posting closed by 12/10 re-check").
 
+When a row moves to `Interviewing`, offer an interview prep worksheet in one line (see `references/interview-prep.md`). Link it in Next step once made.
+
 ## Updating rows
 
 - Match an existing row on Company + Role (case-insensitive) or on Posting URL. Update it in place; don't add a duplicate.
 - When the user says "I applied to Acme" and there are two Acme rows, ask which.
-- After any update, confirm the row in one line: "Acme Corp, Senior Analyst → Applied (12/01)."
+- After any update, confirm the row in one line: "Acme Corp, Senior Analyst → Applied (12/01)." Then update the dashboard (`references/dashboard.md`).
 
 ## Backends
 

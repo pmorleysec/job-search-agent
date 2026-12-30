@@ -56,7 +56,7 @@ Record the task name or ID in `profile.md` → `schedule.task_id` so later runs 
 3. **Search.** Run `references/search.md` steps 0–6: re-check tracked postings and mark closed ones, then collect, de-duplicate, hard-filter, check liveness, quick-score, shortlist.
 4. **Limit the work.** Quick-score at most 40 postings per run; if more survive the filters, keep the 40 with the best title and location match and note how many were left unscored. Write full briefs (`references/evaluate.md`) for the top `brief_limit` shortlisted postings, highest quick score first. Skip the pause in evaluate.md step 9.
 5. **No tailoring.** Tailoring needs the user to rank the five problems, so it waits for them.
-6. **Record.** Tracker rows: `Evaluated` for postings with a brief, `Found` for the rest of the shortlist. Write the run log.
+6. **Record.** Tracker rows: `Evaluated` for postings with a brief, `Found` for the rest of the shortlist. Write the run log and update the dashboard (`references/dashboard.md`); the summary message links it.
 7. **Report.** See below.
 
 ## Telling the user

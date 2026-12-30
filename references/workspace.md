@@ -13,11 +13,13 @@ The workspace is one folder that holds everything about this user's search. The 
 ├── tracker.md            # application tracker (when the markdown/CSV backend is chosen)
 ├── briefs/               # one role brief per evaluated posting (markdown locally, Google Docs on Drive)
 │   └── 2026-11-27-acme-corp-senior-analyst.md
+├── prep/                 # interview prep worksheets (markdown locally, Google Docs on Drive)
 ├── applications/         # tailored resumes and cover letters
 │   └── acme-corp/
 │       ├── Resume_AcmeCorp.docx
 │       └── CoverLetter_AcmeCorp.docx
-└── runs/                 # one short log per search run (what was found, what was skipped)
+├── runs/                 # one short log per search run (what was found, what was skipped)
+└── dashboard.html        # the dashboard page, when there is no artifact tool (see references/dashboard.md)
     └── 2026-11-27.md
 ```
 
