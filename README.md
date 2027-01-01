@@ -4,7 +4,6 @@ A Claude skill that runs a job search for one person: it interviews you once to 
 
 It never invents experience, and it never applies or sends anything for you.
 
-> Status: draft.
 
 ## What it does
 
